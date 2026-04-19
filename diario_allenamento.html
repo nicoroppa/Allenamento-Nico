@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Allenamento"/>
+<title>Diario Allenamento – Nicolò</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=DM+Mono:wght@500&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{font-family:'DM Sans','Segoe UI',sans-serif;background:#f0f2f5;min-height:100vh;padding-bottom:80px;}
+  input,textarea,select,button{font-family:inherit;}
+  :root{
+    --navy:#1F3864;--red:#C00000;--green:#2D6A4F;
+    --navy-light:#e8edf5;--red-light:#fff0f0;--green-light:#e8f5ef;
+  }
+
+  /* HEADER */
+  .header{background:var(--navy);padding:env(safe-area-inset-top,20px) 20px 16px;color:white;position:sticky;top:0;z-index:100;}
+  .header-label{font-size:10px;opacity:.65;letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;}
+  .header-title{font-size:21px;font-weight:800;}
+  .header-sub{font-size:12px;opacity:.7;margin-top:2px;}
+
+  /* NAV */
+  .nav{display:flex;gap:0;background:white;border-bottom:1px solid #e8e8e8;box-shadow:0 2px 8px rgba(0,0,0,.05);position:sticky;top:72px;z-index:99;overflow-x:auto;}
+  .nav-btn{flex:1;min-width:70px;padding:12px 6px;border:none;background:transparent;font-size:11px;font-weight:700;color:#999;cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;text-align:center;line-height:1.3;}
+  .nav-btn.active{color:var(--navy);border-bottom-color:var(--navy);}
+  .nav-icon{font-size:18px;display:block;margin-bottom:2px;}
+
+  /* CONTENT */
+  .content{padding:16px;max-width:680px;margin:0 auto;}
+
+  /* CARDS */
+  .card{background:white;border-radius:16px;border:1.5px solid #e8e8e8;overflow:hidden;margin-bottom:12px;}
+  .card-header{padding:16px 18px;color:white;cursor:pointer;}
+  .card-body{padding:16px 18px;}
+
+  /* STATS */
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;}
+  .stat-card{background:white;border-radius:14px;border:1.5px solid #e8e8e8;padding:14px 8px;text-align:center;}
+  .stat-icon{font-size:20px;}
+  .stat-val{font-weight:800;font-size:18px;color:var(--navy);margin-top:4px;}
+  .stat-lbl{font-size:10px;color:#aaa;margin-top:2px;line-height:1.3;}
+
+  /* DAY BUTTONS */
+  .day-btn{display:flex;align-items:center;width:100%;padding:16px 18px;border-radius:14px;border:none;color:white;cursor:pointer;text-align:left;margin-bottom:10px;}
+  .day-btn-info{flex:1;}
+  .day-btn-title{font-weight:800;font-size:16px;}
+  .day-btn-sub{font-size:13px;opacity:.85;margin-top:2px;}
+  .day-btn-badge{font-size:12px;opacity:.75;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:20px;white-space:nowrap;}
+
+  /* SECTION LABEL */
+  .section-label{font-size:11px;font-weight:700;color:#aaa;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;margin-top:4px;}
+
+  /* FORM */
+  .form-group{margin-bottom:14px;}
+  .form-label{font-size:11px;font-weight:700;color:#666;letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:5px;}
+  .form-input{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #e0e0e0;font-size:14px;outline:none;background:white;transition:border-color .2s;}
+  .form-input:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(31,56,100,.08);}
+  textarea.form-input{resize:vertical;min-height:70px;}
+
+  .ex-card{border-radius:12px;border:1.5px solid #ececec;padding:13px;margin-bottom:10px;}
+  .ex-card:nth-child(even){background:#f8f9fa;}
+  .ex-name{font-weight:700;font-size:14px;color:#1a1a1a;margin-bottom:4px;}
+  .ex-meta{font-size:12px;color:#999;margin-bottom:10px;line-height:1.6;}
+  .ex-inputs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;}
+  .ex-input-label{font-size:10px;color:#888;display:block;margin-bottom:3px;}
+
+  /* BUTTONS */
+  .btn-primary{width:100%;padding:13px;border-radius:12px;border:none;color:white;font-size:15px;font-weight:800;cursor:pointer;transition:opacity .15s;}
+  .btn-primary:active{opacity:.85;}
+  .btn-secondary{padding:13px 18px;border-radius:12px;border:1.5px solid #ddd;background:white;color:#555;font-size:15px;cursor:pointer;}
+  .btn-row{display:flex;gap:10px;margin-top:4px;}
+
+  /* TIMER */
+  .timer-box{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;border:1.5px solid #e0e0e0;background:#f8f9fa;margin-bottom:16px;}
+  .timer-done{background:#fff5f5;border-color:var(--red);}
+  .timer-presets{display:flex;gap:6px;margin-bottom:8px;}
+  .timer-preset{padding:3px 10px;border-radius:6px;border:1.5px solid #ddd;background:white;color:#555;font-size:12px;font-weight:600;cursor:pointer;}
+  .timer-preset.active{background:var(--navy);color:white;border-color:var(--navy);}
+  .timer-controls{display:flex;gap:8px;}
+  .timer-start{padding:6px 14px;border-radius:8px;border:none;background:var(--navy);color:white;font-size:13px;font-weight:700;cursor:pointer;}
+  .timer-reset{padding:6px 12px;border-radius:8px;border:1.5px solid #ddd;background:white;color:#555;font-size:13px;cursor:pointer;}
+
+  /* HISTORY */
+  .session-card{background:white;border-radius:14px;border:1.5px solid #e8e8e8;margin-bottom:10px;overflow:hidden;}
+  .session-header{display:flex;align-items:center;padding:14px 16px;cursor:pointer;gap:12px;}
+  .session-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .session-info{flex:1;}
+  .session-title{font-weight:700;font-size:14px;color:#1a1a1a;}
+  .session-sub{font-size:12px;color:#aaa;margin-top:2px;}
+  .session-arrow{color:#ccc;font-size:16px;}
+  .session-body{padding:0 16px 14px;border-top:1px solid #f0f0f0;}
+  .session-ex{padding:8px 0;border-bottom:1px solid #f5f5f5;}
+  .session-ex:last-child{border-bottom:none;}
+  .session-ex-name{font-weight:600;font-size:13px;color:#222;margin-bottom:3px;}
+  .session-ex-data{display:flex;gap:14px;font-size:12px;color:#666;flex-wrap:wrap;}
+  .session-ex-note{font-size:12px;color:#999;font-style:italic;margin-top:3px;}
+  .session-note-box{margin-top:10px;padding:10px 12px;background:#fffbf0;border-radius:10px;font-size:13px;color:#555;border:1px solid #ffe9a0;}
+  .btn-delete{margin-top:10px;padding:6px 14px;border-radius:8px;border:1.5px solid #ffcccc;background:#fff5f5;color:var(--red);font-size:12px;cursor:pointer;font-weight:600;}
+
+  /* PROGRESS */
+  .prog-card{background:white;border-radius:14px;border:1.5px solid #e8e8e8;margin-bottom:12px;overflow:hidden;}
+  .prog-name{padding:12px 16px;border-bottom:1px solid #f0f0f0;font-weight:700;font-size:14px;color:#1a1a1a;}
+  .prog-entry{display:flex;align-items:center;padding:8px 16px;border-bottom:1px solid #f8f8f8;}
+  .prog-entry:last-child{border-bottom:none;}
+  .prog-entry.latest{background:#f0f7ff;}
+  .prog-date{font-size:12px;color:#bbb;width:70px;flex-shrink:0;}
+  .prog-carico{font-weight:700;font-size:15px;color:var(--navy);margin-right:10px;}
+  .prog-rep{font-size:12px;color:#999;}
+  .prog-badge{margin-left:auto;font-size:11px;color:var(--navy);font-weight:700;}
+
+  /* NOTE BOX */
+  .info-box{background:#fffbf0;border:1.5px solid #ffe9a0;border-radius:14px;padding:14px 16px;}
+  .info-box-title{font-weight:700;font-size:13px;color:#666;margin-bottom:8px;}
+  .info-row{font-size:13px;color:#666;padding:5px 0;border-bottom:1px solid #f5e9a0;line-height:1.4;}
+  .info-row:last-child{border-bottom:none;}
+
+  /* EMPTY STATE */
+  .empty{text-align:center;padding:50px 20px;color:#ccc;font-size:15px;line-height:1.8;}
+
+  /* DAY PICKER */
+  .day-picker{flex-direction:column;gap:10px;}
+  .day-pick-btn{display:flex;align-items:center;width:100%;padding:16px 18px;border-radius:14px;border:1.5px solid #e8e8e8;background:white;cursor:pointer;text-align:left;gap:14px;}
+  .day-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+  .day-pick-name{font-weight:700;font-size:15px;color:#1a1a1a;}
+  .day-pick-sub{font-size:13px;color:#888;}
+
+  .fade-in{animation:fadeIn .25s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-label">Dott. Ft. Andrea Gargiulo</div>
+  <div class="header-title">Diario Allenamento</div>
+  <div class="header-sub">Nicolò Roppa · Schema A-B-C · 3×/settimana</div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showView('home')" id="nav-home">
+    <span class="nav-icon">🏠</span>Home
+  </button>
+  <button class="nav-btn" onclick="showView('new')" id="nav-new">
+    <span class="nav-icon">➕</span>Sessione
+  </button>
+  <button class="nav-btn" onclick="showView('history')" id="nav-history">
+    <span class="nav-icon">📋</span>Storico
+  </button>
+  <button class="nav-btn" onclick="showView('progress')" id="nav-progress">
+    <span class="nav-icon">📈</span>Progresso
+  </button>
+</nav>
+
+<div class="content">
+  <div id="view-home" class="fade-in"></div>
+  <div id="view-new" style="display:none"></div>
+  <div id="view-history" style="display:none"></div>
+  <div id="view-progress" style="display:none"></div>
+</div>
+
+<script>
+const DAYS = {
+  A:{label:"Giorno A",subtitle:"Full Body · Focus Petto",color:"#C00000",
+    exercises:[
+      {name:"Panca piana manubri",prescrizione:"3×8/10",partenza:"8 kg × lato",rec:"90-120s"},
+      {name:"Spinta 45° o croci ai cavi bassi",prescrizione:"3×10/12",partenza:"6 kg × lato",rec:"90-120s"},
+      {name:"Lat machine triangolo",prescrizione:"3×8/10",partenza:"35 kg",rec:"90-120s"},
+      {name:"Pressa monopodalica",prescrizione:"3×8/10 × lato",partenza:"Con margine",rec:"90-120s"},
+      {name:"Curl manubri seduto",prescrizione:"3×10/12",partenza:"8 kg × lato",rec:"90-120s"},
+      {name:"Pushdown corda tricipiti",prescrizione:"3×10/12",partenza:"—",rec:"90-120s"},
+      {name:"Alzate laterali manubri",prescrizione:"3×10/12",partenza:"5 kg × lato",rec:"90-120s"},
+      {name:"Plank",prescrizione:"2× max tecnico",partenza:"—",rec:"90-120s"},
+    ]},
+  B:{label:"Giorno B",subtitle:"Full Body · Focus Gambe",color:"#1F3864",
+    exercises:[
+      {name:"Bulgarian split squat",prescrizione:"3×10/20 × lato",partenza:"Corpo libero",rec:"120s"},
+      {name:"Lento avanti manubri seduto",prescrizione:"3×8/10",partenza:"5 kg × lato",rec:"90-120s"},
+      {name:"Rematore con manubrio",prescrizione:"3×8/10",partenza:"8 kg × lato",rec:"90-120s"},
+      {name:"Leg extension",prescrizione:"3×10/12",partenza:"—",rec:"90-120s"},
+      {name:"Leg curl",prescrizione:"3×10/12",partenza:"—",rec:"90-120s"},
+      {name:"Calf raises monolaterale su step",prescrizione:"3× max × lato",partenza:"Parti dal sinistro",rec:"90-120s"},
+      {name:"Pushdown corda tricipiti",prescrizione:"3×8/10",partenza:"—",rec:"90-120s"},
+      {name:"Plank laterale",prescrizione:"2× max × lato",partenza:"—",rec:"90-120s"},
+    ]},
+  C:{label:"Giorno C",subtitle:"Full Body · Focus Dorso",color:"#2D6A4F",
+    exercises:[
+      {name:"Pulldown al cavo alto",prescrizione:"3×8/10",partenza:"—",rec:"90-120s"},
+      {name:"Rematore manubri prono 30° / Low Row / Australian pull-up",prescrizione:"3×8/10",partenza:"—",rec:"90-120s"},
+      {name:"Alzate posteriori manubri prono 30°",prescrizione:"3×10/12",partenza:"—",rec:"90-120s"},
+      {name:"Push-up",prescrizione:"3× max tecnico",partenza:"—",rec:"90-120s"},
+      {name:"Hip Thrust bipodalico su panca",prescrizione:"3×10/20",partenza:"Senza carico",rec:"90-120s"},
+      {name:"Hammer curl corda / manubri",prescrizione:"3×8/10",partenza:"—",rec:"90-120s"},
+      {name:"Dead-bug",prescrizione:'3×30"-90"',partenza:"—",rec:"90s"},
+      {name:"Bird-dog",prescrizione:"2×20 totali",partenza:"—",rec:"60s"},
+    ]}
+};
+
+const STORAGE_KEY = "workout_diary_v2";
+let db = load();
+let currentView = "home";
+let selectedDay = null;
+let timerInterval = null;
+let timerSec = 0;
+let timerTarget = 90;
+let timerRunning = false;
+
+function load(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY))||{sessions:[]}; }
+  catch{ return {sessions:[]}; }
+}
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+
+function today(){
+  const d=new Date();
+  return d.toISOString().split("T")[0];
+}
+function fmtDate(iso){
+  if(!iso) return "";
+  const [y,m,d]=iso.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+function showView(v){
+  ["home","new","history","progress"].forEach(k=>{
+    document.getElementById("view-"+k).style.display = k===v?"block":"none";
+    document.getElementById("nav-"+k).classList.toggle("active", k===v);
+  });
+  currentView = v;
+  if(v==="home") renderHome();
+  if(v==="new"){ selectedDay=null; renderNew(); }
+  if(v==="history") renderHistory();
+  if(v==="progress") renderProgress();
+  window.scrollTo(0,0);
+}
+
+// ── HOME ──────────────────────────────────────────────────────────────
+function renderHome(){
+  const total = db.sessions.length;
+  const last = db.sessions[0];
+  const weeks = Math.ceil(total/3)||0;
+  const perDay = {A:0,B:0,C:0};
+  db.sessions.forEach(s=>{ if(perDay[s.dayKey]!==undefined) perDay[s.dayKey]++; });
+
+  let html = `
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon">🏋️</div><div class="stat-val">${total}</div><div class="stat-lbl">Sessioni totali</div></div>
+    <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-val">${last?fmtDate(last.date):"—"}</div><div class="stat-lbl">Ultima sessione</div></div>
+    <div class="stat-card"><div class="stat-icon">📆</div><div class="stat-val">${weeks}</div><div class="stat-lbl">Settimane attive</div></div>
+  </div>
+  <div class="section-label">Inizia sessione</div>`;
+
+  Object.entries(DAYS).forEach(([k,d])=>{
+    html+=`<button class="day-btn" style="background:${d.color}" onclick="startDay('${k}')">
+      <div class="day-btn-info">
+        <div class="day-btn-title">${d.label}</div>
+        <div class="day-btn-sub">${d.subtitle} · ${d.exercises.length} esercizi</div>
+      </div>
+      <div class="day-btn-badge">${perDay[k]} sess.</div>
+    </button>`;
+  });
+
+  html+=`<div class="info-box" style="margin-top:6px">
+    <div class="info-box-title">📋 Note del fisioterapista</div>
+    <div class="info-row">· Riscaldamento aerobico 5-10 min prima di ogni sessione</div>
+    <div class="info-row">· Segna i carichi ogni volta — l'obiettivo è progressione graduale</div>
+    <div class="info-row">· Raggiunto il tetto del range → aumenta carico e riparte dall'inizio</div>
+  </div>`;
+
+  const el = document.getElementById("view-home");
+  el.innerHTML = html;
+  el.classList.add("fade-in");
+}
+
+function startDay(k){ selectedDay=k; showView("new"); renderNew(); }
+
+// ── NEW SESSION ────────────────────────────────────────────────────────
+function renderNew(){
+  const el = document.getElementById("view-new");
+  if(!selectedDay){
+    let html=`<div class="section-label">Seleziona giornata</div>`;
+    Object.entries(DAYS).forEach(([k,d])=>{
+      html+=`<button class="day-pick-btn" onclick="selectedDay='${k}';renderNew()">
+        <div class="day-dot" style="background:${d.color}"></div>
+        <div><div class="day-pick-name">${d.label}</div><div class="day-pick-sub">${d.subtitle}</div></div>
+      </button>`;
+    });
+    el.innerHTML=html; return;
+  }
+
+  const day = DAYS[selectedDay];
+  let exHtml="";
+  day.exercises.forEach((ex,i)=>{
+    exHtml+=`<div class="ex-card">
+      <div class="ex-name">${ex.name}</div>
+      <div class="ex-meta">📋 ${ex.prescrizione} &nbsp;·&nbsp; 🏁 ${ex.partenza} &nbsp;·&nbsp; ⏱ ${ex.rec}</div>
+      <div class="ex-inputs">
+        <div><label class="ex-input-label">Serie</label><input class="form-input" id="ex-serie-${i}" placeholder="es. 3×10"/></div>
+        <div><label class="ex-input-label">Carico (kg)</label><input class="form-input" id="ex-carico-${i}" placeholder="es. 10kg"/></div>
+        <div><label class="ex-input-label">Rep effettive</label><input class="form-input" id="ex-rep-${i}" placeholder="es. 10,9,9"/></div>
+      </div>
+      <div><label class="ex-input-label">Note</label><input class="form-input" id="ex-note-${i}" placeholder="dolori, sensazioni…"/></div>
+    </div>`;
+  });
+
+  el.innerHTML=`
+  <div style="background:${day.color};border-radius:16px 16px 0 0;padding:16px 18px;color:white;margin-bottom:0">
+    <div style="font-size:10px;opacity:.75;letter-spacing:2px;text-transform:uppercase;margin-bottom:3px">Nuova sessione</div>
+    <div style="font-size:19px;font-weight:800">${day.label} — ${day.subtitle}</div>
+  </div>
+  <div style="background:white;border-radius:0 0 16px 16px;border:1.5px solid #e8e8e8;border-top:none;padding:18px;margin-bottom:12px">
+    <div class="form-group">
+      <label class="form-label">Data sessione</label>
+      <input type="date" class="form-input" id="sess-date" value="${today()}"/>
+    </div>
+
+    <div style="margin-bottom:16px">
+      <button onclick="toggleTimer()" id="timer-toggle-btn"
+        style="padding:8px 16px;border-radius:10px;border:1.5px solid #ddd;background:white;color:#444;font-size:13px;font-weight:600;cursor:pointer">
+        ⏱ Mostra timer recupero
+      </button>
+      <div id="timer-box" style="display:none;margin-top:12px">
+        <div class="timer-box" id="timer-inner">
+          <svg width="64" height="64" viewBox="0 0 64 64" id="timer-svg">
+            <circle cx="32" cy="32" r="28" fill="none" stroke="#e9ecef" stroke-width="5"/>
+            <circle cx="32" cy="32" r="28" fill="none" stroke="#1F3864" stroke-width="5"
+              stroke-dasharray="175.9" stroke-dashoffset="175.9"
+              stroke-linecap="round" transform="rotate(-90 32 32)" id="timer-arc"
+              style="transition:stroke-dashoffset .5s"/>
+            <text x="32" y="36" text-anchor="middle" font-size="13" font-weight="700"
+              fill="#1F3864" font-family="'DM Mono',monospace" id="timer-text">00:00</text>
+          </svg>
+          <div style="flex:1">
+            <div style="font-size:11px;color:#888;margin-bottom:6px">Recupero target</div>
+            <div class="timer-presets">
+              <button class="timer-preset" onclick="setTimerTarget(60)" id="tp-60">60s</button>
+              <button class="timer-preset active" onclick="setTimerTarget(90)" id="tp-90">90s</button>
+              <button class="timer-preset" onclick="setTimerTarget(120)" id="tp-120">120s</button>
+            </div>
+            <div class="timer-controls">
+              <button class="timer-start" id="timer-start-btn" onclick="toggleTimerRun()">▶ Start</button>
+              <button class="timer-reset" onclick="resetTimer()">↺</button>
+            </div>
+          </div>
+          <div id="timer-done" style="font-size:22px;display:none">✅</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Esercizi</div>
+    ${exHtml}
+
+    <div class="form-group" style="margin-top:4px">
+      <label class="form-label">Note generali sessione</label>
+      <textarea class="form-input" id="sess-note" placeholder="Come ti sei sentito? Dolori? Energia? Progressi…"></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" style="background:${day.color}" onclick="saveSession()">💾 Salva sessione</button>
+      <button class="btn-secondary" onclick="selectedDay=null;renderNew()">Annulla</button>
+    </div>
+  </div>`;
+}
+
+function toggleTimer(){
+  const box = document.getElementById("timer-box");
+  const btn = document.getElementById("timer-toggle-btn");
+  const vis = box.style.display==="none";
+  box.style.display = vis?"block":"none";
+  btn.style.background = vis?"var(--navy)":"white";
+  btn.style.color = vis?"white":"#444";
+  btn.textContent = vis?"⏱ Nascondi timer recupero":"⏱ Mostra timer recupero";
+}
+
+function setTimerTarget(t){
+  timerTarget=t;
+  resetTimer();
+  ["60","90","120"].forEach(v=>{
+    const el=document.getElementById("tp-"+v);
+    if(el) el.classList.toggle("active",parseInt(v)===t);
+  });
+}
+
+function toggleTimerRun(){
+  if(timerRunning){ clearInterval(timerInterval); timerRunning=false; updateTimerBtn(); }
+  else { timerRunning=true; timerInterval=setInterval(tickTimer,1000); updateTimerBtn(); }
+}
+
+function tickTimer(){
+  timerSec++;
+  updateTimerDisplay();
+  if(timerSec>=timerTarget){ clearInterval(timerInterval); timerRunning=false; updateTimerBtn(); }
+}
+
+function resetTimer(){
+  clearInterval(timerInterval); timerRunning=false; timerSec=0;
+  updateTimerDisplay(); updateTimerBtn();
+}
+
+function updateTimerDisplay(){
+  const m=Math.floor(timerSec/60), s=timerSec%60;
+  const txt=document.getElementById("timer-text");
+  const arc=document.getElementById("timer-arc");
+  const done=document.getElementById("timer-done");
+  const inner=document.getElementById("timer-inner");
+  const isDone = timerSec>=timerTarget;
+  if(txt) txt.textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  if(arc){
+    const circ=2*Math.PI*28;
+    const pct=Math.min(timerSec/timerTarget,1);
+    arc.style.strokeDashoffset=circ*(1-pct);
+    arc.style.stroke=isDone?"#C00000":"#1F3864";
+    if(txt) txt.setAttribute("fill",isDone?"#C00000":"#1F3864");
+  }
+  if(done) done.style.display=isDone?"block":"none";
+  if(inner){ inner.classList.toggle("timer-done",isDone); inner.style.background=isDone?"#fff5f5":"#f8f9fa"; inner.style.borderColor=isDone?"var(--red)":"#e0e0e0"; }
+}
+
+function updateTimerBtn(){
+  const btn=document.getElementById("timer-start-btn");
+  if(btn) btn.textContent = timerRunning?"⏸ Pausa": timerSec===0?"▶ Start":"▶ Riprendi";
+}
+
+function saveSession(){
+  const dayEx = DAYS[selectedDay].exercises;
+  const rows = dayEx.map((ex,i)=>({
+    name:ex.name,
+    serie:document.getElementById("ex-serie-"+i)?.value||"",
+    carico:document.getElementById("ex-carico-"+i)?.value||"",
+    rep:document.getElementById("ex-rep-"+i)?.value||"",
+    note:document.getElementById("ex-note-"+i)?.value||""
+  }));
+  const session = {
+    id:Date.now(),
+    dayKey:selectedDay,
+    date:document.getElementById("sess-date")?.value||today(),
+    rows,
+    generalNote:document.getElementById("sess-note")?.value||""
+  };
+  db.sessions.unshift(session);
+  save();
+  selectedDay=null;
+  showView("history");
+}
+
+// ── HISTORY ────────────────────────────────────────────────────────────
+function renderHistory(){
+  const el=document.getElementById("view-history");
+  if(db.sessions.length===0){
+    el.innerHTML=`<div class="section-label">Storico sessioni (0)</div><div class="empty">Nessuna sessione ancora.<br>Inizia dal tab Sessione.</div>`;
+    return;
+  }
+  let html=`<div class="section-label">Storico sessioni (${db.sessions.length})</div>`;
+  db.sessions.forEach((s,idx)=>{
+    const day=DAYS[s.dayKey];
+    const filled=s.rows.filter(r=>r.carico||r.rep||r.note);
+    html+=`<div class="session-card">
+      <div class="session-header" onclick="toggleSession(${s.id})">
+        <div class="session-dot" style="background:${day.color}"></div>
+        <div class="session-info">
+          <div class="session-title">${day.label} <span style="color:#aaa;font-weight:400;font-size:13px">· ${day.subtitle}</span></div>
+          <div class="session-sub">${fmtDate(s.date)} · ${filled.length} esercizi compilati</div>
+        </div>
+        <span class="session-arrow" id="arrow-${s.id}">▼</span>
+      </div>
+      <div id="body-${s.id}" style="display:none" class="session-body">
+        ${s.rows.map(r=>(r.carico||r.rep||r.note)?`
+          <div class="session-ex">
+            <div class="session-ex-name">${r.name}</div>
+            <div class="session-ex-data">
+              ${r.serie?`<span>📊 ${r.serie}</span>`:""}
+              ${r.carico?`<span>🏋️ ${r.carico}</span>`:""}
+              ${r.rep?`<span>🔁 ${r.rep}</span>`:""}
+            </div>
+            ${r.note?`<div class="session-ex-note">💬 ${r.note}</div>`:""}
+          </div>`:"").join("")}
+        ${s.generalNote?`<div class="session-note-box">📝 ${s.generalNote}</div>`:""}
+        <button class="btn-delete" onclick="deleteSession(${s.id})">🗑 Elimina sessione</button>
+      </div>
+    </div>`;
+  });
+  el.innerHTML=html;
+  el.classList.add("fade-in");
+}
+
+function toggleSession(id){
+  const body=document.getElementById("body-"+id);
+  const arrow=document.getElementById("arrow-"+id);
+  const vis=body.style.display==="none";
+  body.style.display=vis?"block":"none";
+  if(arrow) arrow.textContent=vis?"▲":"▼";
+}
+
+function deleteSession(id){
+  if(!confirm("Eliminare questa sessione?")) return;
+  db.sessions=db.sessions.filter(s=>s.id!==id);
+  save();
+  renderHistory();
+}
+
+// ── PROGRESS ────────────────────────────────────────────────────────────
+function renderProgress(){
+  const el=document.getElementById("view-progress");
+  const map={};
+  [...db.sessions].reverse().forEach(s=>{
+    s.rows.forEach(r=>{
+      if(r.carico){
+        if(!map[r.name]) map[r.name]=[];
+        map[r.name].push({date:s.date,carico:r.carico,rep:r.rep});
+      }
+    });
+  });
+
+  if(Object.keys(map).length===0){
+    el.innerHTML=`<div class="section-label">Progressione carichi</div><div class="empty">Nessun dato ancora.<br>Compila i carichi nelle sessioni.</div>`;
+    return;
+  }
+
+  let html=`<div class="section-label">Progressione carichi</div>`;
+  Object.entries(map).forEach(([name,entries])=>{
+    html+=`<div class="prog-card">
+      <div class="prog-name">${name}</div>
+      ${entries.map((e,i)=>`
+        <div class="prog-entry${i===entries.length-1?" latest":""}">
+          <span class="prog-date">${fmtDate(e.date)}</span>
+          <span class="prog-carico">🏋️ ${e.carico}</span>
+          ${e.rep?`<span class="prog-rep">× ${e.rep}</span>`:""}
+          ${i===entries.length-1?`<span class="prog-badge">↑ ULTIMO</span>`:""}
+        </div>`).join("")}
+    </div>`;
+  });
+
+  el.innerHTML=html;
+  el.classList.add("fade-in");
+}
+
+// Init
+renderHome();
+</script>
+</body>
+</html>
